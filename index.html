@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Game Store - Optimized</title>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+      /* === تصميم الصفحة (CSS) === */
+      :root {
+        --main-gold: #ffd700;
+        --dark-bg: #1a1a1a;
+        --card-bg: #2d2d2d;
+      }
+      body {
+        background-color: var(--dark-bg);
+        color: white;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding-bottom: 50px;
+      }
+
+      /* الهيدر والبحث */
+      header {
+        background: #000;
+        padding: 15px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+      }
+      .header-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .logo {
+        color: var(--main-gold);
+        font-size: 24px;
+        font-weight: bold;
+        text-decoration: none;
+      }
+      .search-box {
+        flex-grow: 1;
+        max-width: 500px;
+        position: relative;
+      }
+      .search-box input {
+        width: 100%;
+        padding: 10px 15px;
+        border-radius: 25px;
+        border: none;
+        outline: none;
+        background: #333;
+        color: white;
+      }
+      .cart-icon {
+        position: relative;
+        cursor: pointer;
+        font-size: 20px;
+      }
+      .cart-count {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background: red;
+        color: white;
+        border-radius: 50%;
+        padding: 2px 6px;
+        font-size: 12px;
+      }
+
+      /* شبكة الألعاب */
+      .container {
+        max-width: 1200px;
+        margin: 20px auto;
+        padding: 0 15px;
+      }
+      .games-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+        min-height: 500px;
+      }
+
+      /* كارت اللعبة */
+      .game-card {
+        background: var(--card-bg);
+        border-radius: 10px;
+        overflow: hidden;
+        position: relative;
+        transition: transform 0.2s;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        content-visibility: auto;
+        contain-intrinsic-size: 350px;
+      }
+      .game-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 15px rgba(255, 215, 0, 0.1);
+      }
+      .type-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: bold;
+        z-index: 2;
+      }
+      .badge-online {
+        background: #9c27b0;
+        color: white;
+      }
+      .badge-gb {
+        background: var(--main-gold);
+        color: black;
+      }
+
+      .game-info {
+        padding: 15px;
+      }
+      .game-title {
+        font-size: 1.1em;
+        margin-bottom: 10px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-weight: bold;
+      }
+      .game-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #aaa;
+        font-size: 0.9em;
+        margin-bottom: 15px;
+      }
+      .game-price {
+        color: var(--main-gold);
+        font-size: 1.2em;
+        font-weight: bold;
+      }
+
+      .card-actions {
+        display: flex;
+        gap: 10px;
+      }
+      .btn-details {
+        flex: 1;
+        background: #444;
+        color: white;
+        border: none;
+        padding: 8px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      .btn-add {
+        flex: 1;
+        background: var(--main-gold);
+        color: black;
+        border: none;
+        padding: 8px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      /* لوحة التحكم والبحث */
+      #adminPanel {
+        display: none;
+        background: #252525;
+        padding: 20px;
+        margin: 20px auto;
+        max-width: 600px;
+        border-radius: 10px;
+        border: 1px solid var(--main-gold);
+      }
+      .form-group {
+        margin-bottom: 15px;
+      }
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        width: 95%;
+        padding: 10px;
+        background: #333;
+        border: 1px solid #444;
+        color: white;
+        border-radius: 5px;
+      }
+      .admin-trigger {
+        position: fixed;
+        bottom: 10px;
+        left: 10px;
+        opacity: 0.3;
+        cursor: pointer;
+      }
+
+      /* النوافذ المنبثقة (Modals) */
+      .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.85);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+        backdrop-filter: blur(5px);
+      }
+      .modal-content {
+        background: #2d2d2d;
+        padding: 20px;
+        border-radius: 15px;
+        width: 90%;
+        max-width: 500px;
+        position: relative;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+      .cart-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px;
+        border-bottom: 1px solid #444;
+      }
+
+      /* أزرار التنقل */
+      #paginationControls button {
+        transition: 0.3s;
+      }
+      #paginationControls button:hover:not(:disabled) {
+        transform: scale(1.1);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-content">
+        <a href="#" class="logo">🎮 GameStore</a>
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="ابحث عن لعبة..." />
+        </div>
+        <div class="cart-icon" onclick="toggleCart()">
+          <i class="fas fa-shopping-cart"></i>
+          <span class="cart-count" id="cartCount">0</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <div id="adminPanel">
+        <h3 style="color: var(--main-gold); margin-top: 0">إدارة الألعاب</h3>
+        <div class="form-group">
+          <input type="text" id="gName" placeholder="اسم اللعبة" />
+        </div>
+        <div class="form-group">
+          <select id="gCategory" onchange="togglePriceMode()">
+            <option value="gb">نسخ (GB)</option>
+            <option value="online">أونلاين (Online)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <input type="number" id="gSize" placeholder="الحجم (GB)" />
+        </div>
+        <div class="form-group">
+          <input type="number" id="gPrice" placeholder="السعر" />
+        </div>
+        <div class="form-group">
+          <input type="text" id="gImg" placeholder="رابط الصورة" />
+        </div>
+        <div class="form-group">
+          <textarea id="gDesc" placeholder="وصف اللعبة"></textarea>
+        </div>
+        <button
+          id="mainBtn"
+          onclick="handleGameSubmit()"
+          style="
+            width: 100%;
+            padding: 10px;
+            background: var(--main-gold);
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+          "
+        >
+          حفظ
+        </button>
+      </div>
+
+      <div id="gamesGrid" class="games-grid"></div>
+    </div>
+
+    <div class="admin-trigger" onclick="toggleAdmin()">⚙️</div>
+
+    <div id="gameModal" class="modal-overlay">
+      <div class="modal-content">
+        <button
+          onclick="closeGameModal()"
+          style="
+            position: absolute;
+            left: 15px;
+            top: 15px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+          "
+        >
+          &times;
+        </button>
+        <img
+          id="modalImg"
+          src=""
+          style="
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 15px;
+          "
+        />
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <h2 id="modalTitle" style="margin: 0; color: var(--main-gold)"></h2>
+          <span
+            id="modalTypeBadge"
+            style="
+              background: #444;
+              padding: 5px 10px;
+              border-radius: 5px;
+              font-size: 0.8em;
+            "
+          ></span>
+        </div>
+        <p id="modalDesc" style="color: #ccc; line-height: 1.6"></p>
+        <div
+          style="
+            background: #222;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            display: flex;
+            justify-content: space-around;
+          "
+        >
+          <span>💾 <span id="modalSize"></span> GB</span>
+          <span style="color: var(--main-gold); font-weight: bold"
+            >💰 <span id="modalPrice"></span> ج.م</span
+          >
+        </div>
+        <button
+          id="modalAddBtn"
+          style="
+            width: 100%;
+            padding: 12px;
+            background: var(--main-gold);
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+          "
+        >
+          إضافة للسلة 🛒
+        </button>
+      </div>
+    </div>
+
+    <div id="cartModal" class="modal-overlay" style="z-index: 1100">
+      <div class="modal-content">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #444;
+            padding-bottom: 10px;
+          "
+        >
+          <h3 style="margin: 0">🛒 سلة المشتريات</h3>
+          <button
+            onclick="toggleCart()"
+            style="
+              background: none;
+              border: none;
+              color: red;
+              font-size: 20px;
+              cursor: pointer;
+            "
+          >
+            &times;
+          </button>
+        </div>
+
+        <div
+          id="cartItemsContainer"
+          style="max-height: 300px; overflow-y: auto; margin-bottom: 20px"
+        ></div>
+
+        <div
+          style="
+            background: #333;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+          "
+        >
+          <div style="display: flex; justify-content: space-between">
+            <span>عدد الألعاب:</span> <span id="statTotalCount">0</span>
+          </div>
+          <div style="display: flex; justify-content: space-between">
+            <span>أونلاين:</span> <span id="statOnlineCount">0</span>
+          </div>
+          <div style="display: flex; justify-content: space-between">
+            <span>مساحة النسخ:</span>
+            <span><span id="statGbSpace">0</span> GB</span>
+          </div>
+          <div
+            style="
+              border-top: 1px solid #555;
+              margin-top: 5px;
+              padding-top: 5px;
+              display: flex;
+              justify-content: space-between;
+              font-weight: bold;
+              color: var(--main-gold);
+              font-size: 1.1em;
+            "
+          >
+            <span>الإجمالي:</span> <span id="statTotalPrice">0 ج.م</span>
+          </div>
+        </div>
+
+        <button
+          onclick="checkoutWhatsApp()"
+          style="
+            width: 100%;
+            padding: 12px;
+            background: #25d366;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+          "
+        >
+          <i class="fab fa-whatsapp" style="font-size: 1.2em"></i> إرسال الطلب
+          واتساب
+        </button>
+      </div>
+    </div>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+      import {
+        getFirestore,
+        collection,
+        addDoc,
+        updateDoc,
+        deleteDoc,
+        doc,
+        query,
+        limit,
+        startAfter,
+        getDocs,
+      } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+      // إعدادات فايربيس
+      const firebaseConfig = {
+        apiKey: "AIzaSyAnjNy6mS75fQ0F3PeFOnnlZ0hTdCPjRLk",
+        authDomain: "gamestore-f91d8.firebaseapp.com",
+        projectId: "gamestore-f91d8",
+        storageBucket: "gamestore-f91d8.firebasestorage.app",
+        messagingSenderId: "859357436256",
+        appId: "1:859357436256:web:46febf566af7efff32e605",
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      // ⚠️ هام جداً: تأكد إن الاسم ده مطابق للي في فايربيس
+      const gamesCollection = collection(db, "games");
+
+      window.cart = [];
+      window.currentGames = [];
+      window.editingId = null;
+      window.currentTotal = 0;
+
+      // إعدادات التصفح
+      let lastVisible = null;
+      let historyStack = [];
+      let currentPage = 1;
+      const pageSize = 12;
+
+      // دالة الجلب (بدون orderBy timestamp لتجنب المشاكل)
+      async function fetchGames(direction = "first") {
+        const grid = document.getElementById("gamesGrid");
+        grid.innerHTML =
+          '<div style="width:100%; height:200px; display:flex; justify-content:center; align-items:center; color:gold;">⏳ جاري التحميل...</div>';
+
+        try {
+          let q;
+          if (direction === "first") {
+            q = query(gamesCollection, limit(pageSize));
+            historyStack = [];
+            currentPage = 1;
+          } else if (direction === "next") {
+            q = query(
+              gamesCollection,
+              startAfter(lastVisible),
+              limit(pageSize)
+            );
+            historyStack.push(lastVisible);
+            currentPage++;
+          } else if (direction === "prev") {
+            if (historyStack.length === 0) return fetchGames("first");
+            let startDoc = historyStack.pop();
+            if (historyStack.length === 0) {
+              q = query(gamesCollection, limit(pageSize));
+              currentPage = 1;
+            } else {
+              let prevStart = historyStack[historyStack.length - 1];
+              q = query(
+                gamesCollection,
+                startAfter(prevStart),
+                limit(pageSize)
+              );
+              currentPage--;
+            }
+          }
+
+          const documentSnapshots = await getDocs(q);
+
+          if (documentSnapshots.empty) {
+            if (direction === "first") {
+              grid.innerHTML =
+                "<h3 style='text-align:center; width:100%; color:white; padding:50px;'>المخزن فاضي أو في مشكلة في الاتصال (تأكد من اسم الكولكشن)</h3>";
+            } else {
+              grid.innerHTML =
+                "<h3 style='text-align:center; width:100%; color:white;'>لا يوجد المزيد</h3>";
+              currentPage--;
+              historyStack.pop();
+            }
+            return;
+          }
+
+          lastVisible =
+            documentSnapshots.docs[documentSnapshots.docs.length - 1];
+          let games = [];
+          documentSnapshots.forEach((doc) => {
+            let data = doc.data();
+            // إصلاح الصور
+            if (!data.img)
+              data.img = "https://via.placeholder.com/300?text=No+Image";
+            games.push({ ...data, id: doc.id });
+          });
+
+          window.currentGames = games;
+          renderGames(games);
+          renderPaginationControls();
+        } catch (error) {
+          console.error("Firebase Error:", error);
+          grid.innerHTML = `<h3 style='color:red; text-align:center; padding:20px;'>حدث خطأ: ${error.message}</h3>`;
+        }
+      }
+
+      // دالة الرسم
+      function renderGames(list) {
+        const grid = document.getElementById("gamesGrid");
+        if (list.length === 0) {
+          grid.innerHTML =
+            "<h3 style='color:#777; width:100%; text-align:center'>لا توجد نتائج</h3>";
+          return;
+        }
+
+        const fallback = "https://via.placeholder.com/300?text=Game";
+
+        grid.innerHTML = list
+          .map((game) => {
+            const isOnline = game.category === "online";
+            const adminDisplay = window.isAdmin ? "flex" : "none";
+
+            return `
+                <div class="game-card">
+                    <div class="type-badge ${
+                      isOnline ? "badge-online" : "badge-gb"
+                    }">${isOnline ? "Online" : "GB"}</div>
+                    <div style="position:absolute; top:10px; left:10px; z-index:10; display:${adminDisplay}; gap:5px;" class="admin-btns">
+                        <button onclick="deleteGame('${
+                          game.id
+                        }')" style="background:red; color:white; border:none; width:30px; height:30px; border-radius:50%; cursor:pointer;">🗑</button>
+                        <button onclick="startEdit('${
+                          game.id
+                        }')" style="background:gold; color:black; border:none; width:30px; height:30px; border-radius:50%; cursor:pointer;">✎</button>
+                    </div>
+                    
+                    <img src="${game.img}" loading="lazy" alt="${game.name}" 
+                        onerror="this.src='${fallback}'"
+                        onclick="openGameModal('${game.id}')" 
+                        style="width:100%; height:200px; object-fit:cover; background:#222; cursor:pointer;">
+                    
+                    <div class="game-info">
+                        <div class="game-title">${game.name}</div>
+                        <div class="game-meta">
+                            <span><i class="fas fa-hdd"></i> ${
+                              game.size
+                            } GB</span>
+                            <span class="game-price">${game.price} ج.م</span>
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn-details" onclick="openGameModal('${
+                              game.id
+                            }')">تفاصيل</button>
+                            <button class="btn-add" onclick="addToCart('${
+                              game.id
+                            }')">أضف +</button>
+                        </div>
+                    </div>
+                </div>`;
+          })
+          .join("");
+      }
+
+      function renderPaginationControls() {
+        let controlsDiv = document.getElementById("paginationControls");
+        if (!controlsDiv) {
+          controlsDiv = document.createElement("div");
+          controlsDiv.id = "paginationControls";
+          controlsDiv.style.cssText =
+            "width:100%; display:flex; justify-content:center; gap:20px; padding:20px; margin-top:20px;";
+          document.getElementById("gamesGrid").after(controlsDiv);
+        }
+        controlsDiv.innerHTML = `
+                <button onclick="changePage('prev')" style="padding:10px 20px; background:${
+                  currentPage === 1 ? "#444" : "gold"
+                }; color:${
+          currentPage === 1 ? "#888" : "#000"
+        }; border:none; border-radius:5px;" ${
+          currentPage === 1 ? "disabled" : ""
+        }>السابق</button>
+                <span style="color:white; font-size:18px; align-self:center;">صفحة ${currentPage}</span>
+                <button onclick="changePage('next')" style="padding:10px 20px; background:gold; border:none; border-radius:5px; cursor:pointer;">التالي</button>
+            `;
+      }
+
+      // Global Helpers
+      window.changePage = (dir) => {
+        fetchGames(dir);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      // Admin
+      window.isAdmin = false;
+      window.toggleAdmin = async function () {
+        const panel = document.getElementById("adminPanel");
+        if (panel.style.display === "block") {
+          panel.style.display = "none";
+          window.isAdmin = false;
+        } else {
+          const { value: pass } = await Swal.fire({
+            title: "Admin",
+            input: "password",
+            background: "#333",
+            color: "white",
+          });
+          if (pass === "372007") {
+            panel.style.display = "block";
+            window.isAdmin = true;
+            renderGames(window.currentGames);
+          }
+        }
+      };
+
+      window.startEdit = function (id) {
+        const game = window.currentGames.find((g) => g.id === id);
+        document.getElementById("gName").value = game.name;
+        document.getElementById("gSize").value = game.size;
+        document.getElementById("gPrice").value = game.price;
+        document.getElementById("gImg").value = game.img;
+        document.getElementById("gDesc").value = game.desc || "";
+        document.getElementById("gCategory").value = game.category || "gb";
+        window.editingId = id;
+        document.getElementById("mainBtn").innerText = "تحديث";
+        document
+          .getElementById("adminPanel")
+          .scrollIntoView({ behavior: "smooth" });
+      };
+
+      window.deleteGame = async function (id) {
+        const res = await Swal.fire({
+          title: "حذف؟",
+          icon: "warning",
+          showCancelButton: true,
+          confirmButtonColor: "#d33",
+          confirmButtonText: "نعم",
+        });
+        if (res.isConfirmed) {
+          await deleteDoc(doc(db, "games", id));
+          fetchGames("first");
+        }
+      };
+
+      window.handleGameSubmit = async function () {
+        const category = document.getElementById("gCategory").value;
+        const name = document.getElementById("gName").value.trim();
+        const size = document.getElementById("gSize").value;
+        const price = document.getElementById("gPrice").value;
+        const img = document.getElementById("gImg").value;
+        const desc = document.getElementById("gDesc").value;
+
+        try {
+          if (window.editingId) {
+            await updateDoc(doc(db, "games", window.editingId), {
+              name,
+              size: Number(size),
+              price: Number(price),
+              img,
+              desc,
+              category,
+            });
+            Swal.fire("تم التعديل", "", "success");
+          } else {
+            await addDoc(collection(db, "games"), {
+              name,
+              size: Number(size),
+              price: Number(price),
+              img,
+              desc,
+              category,
+              timestamp: Date.now(),
+            });
+            Swal.fire("تمت الإضافة", "", "success");
+          }
+          window.editingId = null;
+          document.getElementById("gName").value = "";
+          document.getElementById("mainBtn").innerText = "حفظ";
+          fetchGames("first");
+        } catch (e) {
+          Swal.fire("خطأ", e.message, "error");
+        }
+      };
+
+      // Cart Logic
+      window.addToCart = function (id) {
+        if (window.cart.find((i) => i.id === id))
+          return Swal.fire({
+            toast: true,
+            icon: "info",
+            title: "موجودة بالسلة",
+            timer: 1000,
+            showConfirmButton: false,
+          });
+        const game = window.currentGames.find((g) => g.id === id);
+        window.cart.push(game);
+        updateCartUI();
+        Swal.fire({
+          toast: true,
+          icon: "success",
+          title: "أضيفت للسلة",
+          timer: 1000,
+          showConfirmButton: false,
+          background: "#46d369",
+          color: "#fff",
+        });
+        closeGameModal();
+      };
+
+      window.removeFromCart = function (index) {
+        window.cart.splice(index, 1);
+        updateCartUI();
+      };
+
+      function updateCartUI() {
+        const container = document.getElementById("cartItemsContainer");
+        container.innerHTML = "";
+        let totalGames = window.cart.length,
+          onlineGames = 0,
+          gbSpace = 0,
+          totalPrice = 0;
+
+        if (totalGames === 0)
+          container.innerHTML =
+            "<p style='text-align:center; color:#777'>السلة فاضية</p>";
+
+        window.cart.forEach((item, index) => {
+          totalPrice += Number(item.price);
+          if (item.category === "online") onlineGames++;
+          else gbSpace += Number(item.size);
+          container.innerHTML += `<div class="cart-item"><div><b>${item.name}</b><br><small>${item.size}GB | ${item.price}ج</small></div><button onclick="removeFromCart(${index})" style="color:red; background:none; border:none; cursor:pointer;">&times;</button></div>`;
+        });
+
+        document.getElementById("cartCount").innerText = totalGames;
+        document.getElementById("statTotalCount").innerText = totalGames;
+        document.getElementById("statOnlineCount").innerText = onlineGames;
+        document.getElementById("statGbSpace").innerText = gbSpace.toFixed(1);
+        document.getElementById("statTotalPrice").innerText =
+          totalPrice + " ج.م";
+        window.currentTotal = totalPrice;
+      }
+
+      window.toggleCart = function () {
+        const m = document.getElementById("cartModal");
+        m.style.display = m.style.display === "flex" ? "none" : "flex";
+      };
+
+      window.checkoutWhatsApp = function () {
+        if (window.cart.length === 0)
+          return Swal.fire("السلة فاضية", "", "warning");
+        let msg = `*طلـب جديـد* %0a---------------------------%0a📦 عدد: ${window.cart.length}%0a💰 الإجمالي: ${window.currentTotal} ج%0a---------------------------%0a`;
+        window.cart.forEach((i) => (msg += `- ${i.name} (${i.size}GB)%0a`));
+        window.open(`https://wa.me/201098411032?text=${msg}`, "_blank");
+      };
+
+      // Modal Logic
+      window.openGameModal = function (id) {
+        const game = window.currentGames.find((g) => g.id === id);
+        const modalImg = document.getElementById("modalImg");
+        modalImg.src = game.img || "https://via.placeholder.com/300";
+        modalImg.onerror = function () {
+          this.src = "https://via.placeholder.com/300";
+        };
+
+        document.getElementById("modalTitle").innerText = game.name;
+        document.getElementById("modalSize").innerText = game.size;
+        document.getElementById("modalPrice").innerText = game.price;
+        document.getElementById("modalDesc").innerText =
+          game.desc || "لا يوجد وصف";
+        document.getElementById("modalTypeBadge").innerText =
+          game.category === "online" ? "Online" : "GB";
+
+        document.getElementById("modalAddBtn").onclick = function () {
+          addToCart(game.id);
+        };
+        document.getElementById("gameModal").style.display = "flex";
+      };
+
+      window.closeGameModal = function () {
+        document.getElementById("gameModal").style.display = "none";
+      };
+      window.onclick = function (e) {
+        if (e.target == document.getElementById("gameModal")) closeGameModal();
+      };
+
+      // Search
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        const val = e.target.value.toLowerCase();
+        renderGames(
+          window.currentGames.filter((g) => g.name.toLowerCase().includes(val))
+        );
+      });
+
+      // Auto Price Calc
+      window.togglePriceMode = function () {
+        if (document.getElementById("gCategory").value === "online")
+          document.getElementById("gPrice").value = 40;
+      };
+      document.getElementById("gSize").addEventListener("input", function (e) {
+        if (document.getElementById("gCategory").value === "online") return;
+        document.getElementById("gPrice").value = Math.ceil(
+          e.target.value * 0.35
+        );
+      });
+
+      // تشغيل
+      fetchGames("first");
+    </script>
+  </body>
+</html>
